@@ -17,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 @RestController
+@RequestMapping("/api")
 public class A2aController {
     private final A2aClientFactory a2aClientFactory;
 

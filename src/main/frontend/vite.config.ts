@@ -7,11 +7,7 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/send-message': {
-        target: 'http://localhost:12001',
-        changeOrigin: true,
-      },
-      '/tasks': {
+      '/api': {
         target: 'http://localhost:12001',
         changeOrigin: true,
       },

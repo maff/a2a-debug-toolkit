@@ -1,7 +1,7 @@
 import { SendMessageRequest, ClientEvent } from '../types/api'
 
 export const getTask = async (taskId: string): Promise<any> => {
-  const response = await fetch(`/tasks/${taskId}`, {
+  const response = await fetch(`/api/tasks/${taskId}`, {
     method: 'GET',
   })
 
@@ -13,7 +13,7 @@ export const getTask = async (taskId: string): Promise<any> => {
 }
 
 export const sendMessage = async (request: SendMessageRequest): Promise<ClientEvent> => {
-  const response = await fetch('/send-message', {
+  const response = await fetch('/api/send-message', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

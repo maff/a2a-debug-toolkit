@@ -1,4 +1,4 @@
-package io.camunda.tmp.a2adebugclient;
+package io.camunda.dev.a2a.client;
 
 import io.a2a.A2A;
 import io.a2a.client.Client;

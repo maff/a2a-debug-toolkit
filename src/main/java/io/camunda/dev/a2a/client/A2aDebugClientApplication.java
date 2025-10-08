@@ -1,4 +1,4 @@
-package io.camunda.tmp.a2adebugclient;
+package io.camunda.dev.a2a.client;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

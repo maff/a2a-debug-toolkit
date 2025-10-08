@@ -1,4 +1,4 @@
-package io.camunda.tmp.a2adebugclient;
+package io.camunda.dev.a2a.client;
 
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -9,15 +9,16 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
-    <groupId>io.camunda.tmp</groupId>
+    <groupId>io.camunda.dev.a2a.client</groupId>
     <artifactId>a2a-debug-client</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
-    <name>a2a-debug-client</name>
+    <name>A2A Debug Client</name>
     <description>a2a-debug-client</description>
 
     <properties>
         <java.version>21</java.version>
+        <io.a2a.sdk.version>0.3.0.Beta2</io.a2a.sdk.version>
         <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
         <node.version>v20.11.0</node.version>
         <npm.version>10.2.4</npm.version>
@@ -36,12 +37,12 @@
         <dependency>
             <groupId>io.github.a2asdk</groupId>
             <artifactId>a2a-java-sdk-client</artifactId>
-            <version>0.3.0.Beta1</version>
+            <version>${io.a2a.sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.a2asdk</groupId>
             <artifactId>a2a-java-sdk-client-transport-jsonrpc</artifactId>
-            <version>0.3.0.Beta1</version>
+            <version>${io.a2a.sdk.version}</version>
         </dependency>
 
         <dependency>

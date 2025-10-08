@@ -6,8 +6,7 @@ A Spring Boot application with a React frontend for debugging and testing A2A (A
 
 - Java 21
 - Maven (included via wrapper)
-- Node.js and npm
-- An A2A agent running at a accessible URL
+- An A2A agent running at an accessible URL
 
 ## Configuration
 
@@ -19,17 +18,17 @@ app.agent-url=http://localhost:11001
 
 ## Running the Application
 
-### Backend (Spring Boot)
-
-Start the backend server on port 8383:
+Start the server (builds frontend automatically):
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-### Frontend (React)
+Open http://localhost:8383 in your browser.
 
-In a separate terminal, start the frontend dev server on port 3000:
+### Frontend Development
+
+For frontend development with hot reload:
 
 ```bash
 cd src/main/frontend
@@ -37,9 +36,10 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+This starts a dev server on port 3000 with Vite hot module replacement.
 
 ## Technology Stack
 
 - **Backend**: Spring Boot, Java 21, A2A Java SDK (JSON-RPC)
 - **Frontend**: React, TypeScript, Material UI, Vite
+- **Build**: Frontend integrated via frontend-maven-plugin

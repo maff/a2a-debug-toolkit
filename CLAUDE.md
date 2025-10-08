@@ -7,13 +7,18 @@ This is a Spring Boot application with a React frontend that serves as a debug c
 
 ## Build and Development Commands
 
-### Backend (Spring Boot)
+### Running the Application
+```bash
+# Run with integrated frontend (port 8383)
+./mvnw spring-boot:run
+```
+
+The frontend is automatically built during the Maven compile phase and served from Spring Boot on port 8383.
+
+### Backend Commands
 ```bash
 # Build
 ./mvnw clean compile
-
-# Run (port 8383)
-./mvnw spring-boot:run
 
 # Run tests
 ./mvnw test
@@ -22,7 +27,8 @@ This is a Spring Boot application with a React frontend that serves as a debug c
 ./mvnw clean package
 ```
 
-### Frontend (React)
+### Frontend Development
+For frontend development with hot reload:
 ```bash
 cd src/main/frontend
 
@@ -32,6 +38,8 @@ npm install
 # Run dev server (port 3000)
 npm run dev
 ```
+
+This starts a Vite dev server with hot module replacement. The dev server proxies API requests to the backend on port 8383.
 
 ## Architecture
 
@@ -43,6 +51,7 @@ npm run dev
 - **A2aController**: REST controller with endpoints:
   - `GET /tasks/{taskId}` - Retrieve a task by ID
   - `POST /send-message` - Send a message to an A2A agent
+- **SpaController**: Forwards `/` and `/chat` routes to `index.html` for client-side routing
 - **ConnectionConfigProperties**: Configuration properties for agent connection (requires `app.agent-url`)
 
 ### Frontend Components
@@ -51,6 +60,8 @@ npm run dev
 - **ChatPage**: Main chat interface with message list and input
 - **api/client.ts**: API client for backend communication
 - Uses React Router for navigation with URL-based task IDs
+- Built with Vite and integrated via frontend-maven-plugin
+- Static assets served from `target/classes/static` by Spring Boot
 
 ### A2A Integration
 - **Client**: A2A client configured with polling (not streaming) mode

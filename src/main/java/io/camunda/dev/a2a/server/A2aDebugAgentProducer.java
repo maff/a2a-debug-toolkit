@@ -26,8 +26,9 @@ public class A2aDebugAgentProducer {
     final List<AgentInterface> agentInterfaces = new ArrayList<>();
     agentInterfaces.add(
         new AgentInterface(TransportProtocol.JSONRPC.asString(), "http://localhost:" + httpPort));
-    agentInterfaces.add(
-        new AgentInterface(TransportProtocol.HTTP_JSON.asString(), "http://localhost:" + httpPort));
+
+    /*agentInterfaces.add(
+        new AgentInterface(TransportProtocol.HTTP_JSON.asString(), "http://localhost:" + httpPort));*/
 
     return new AgentCard.Builder()
         .name("A2A Debug Agent")
@@ -39,9 +40,9 @@ public class A2aDebugAgentProducer {
         .documentationUrl("http://example.com/docs")
         .capabilities(
             new AgentCapabilities.Builder()
-                .streaming(true)
+                .streaming(false)
                 .pushNotifications(false)
-                .stateTransitionHistory(true)
+                .stateTransitionHistory(false)
                 .build())
         .defaultInputModes(List.of("text"))
         .defaultOutputModes(List.of("text"))

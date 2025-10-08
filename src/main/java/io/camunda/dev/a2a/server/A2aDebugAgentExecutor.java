@@ -25,32 +25,31 @@ public class A2aDebugAgentExecutor implements AgentExecutor {
   public void execute(RequestContext context, EventQueue eventQueue) throws JSONRPCError {
     final TaskUpdater updater = new TaskUpdater(context, eventQueue);
 
-    if (context.getTask() == null) {
+    final var task = context.getTask();
+    if (task == null) {
       updater.submit();
-      updater.startWork(
-          updater.newAgentMessage(List.of(new TextPart("Starting work")), Map.of("count", 0)));
-      return;
-    }
-
-    if (context.getTask().getStatus().state().isFinal()) {
-      LOG.error("Task is already in a final state: {}", context.getTask().getStatus().state());
-      throw new UnsupportedOperationError(
-          null, "Task is already in a final state", null); // TODO why not handled by SDK?
-    }
-
-    final String assignment = extractTextFromMessage(context.getMessage());
-    if (assignment.contains("COMPLETE")) {
-      int randomNumber = 1 + (int) (Math.random() * 100);
-
-      updater.addArtifact(
-          List.of(new TextPart("Random number: " + randomNumber, null)),
-          "random-number",
-          "Random number",
-          Map.of());
-      updater.complete(updater.newAgentMessage(List.of(new TextPart("Task complete")), Map.of()));
+      updater.startWork(updater.newAgentMessage(List.of(new TextPart("Starting work")), Map.of()));
     } else {
-      updater.startWork(
-          updater.newAgentMessage(List.of(new TextPart("Still working....")), Map.of()));
+      if (task.getStatus().state().isFinal()) {
+        LOG.error("Task is already in a final state: {}", task.getStatus().state());
+        throw new UnsupportedOperationError(
+            null, "Task is already in a final state", null); // TODO why not handled by SDK?
+      }
+
+      final String assignment = extractTextFromMessage(context.getMessage());
+      if (assignment.contains("COMPLETE")) {
+        int randomNumber = 1 + (int) (Math.random() * 100);
+
+        updater.addArtifact(
+            List.of(new TextPart("Random number: " + randomNumber, null)),
+            "random-number",
+            "Random number",
+            Map.of());
+        updater.complete(updater.newAgentMessage(List.of(new TextPart("Task complete")), Map.of()));
+      } else {
+        updater.startWork(
+            updater.newAgentMessage(List.of(new TextPart("Still working...")), Map.of()));
+      }
     }
   }
 

@@ -18,9 +18,9 @@ public class A2aClientFactory {
         this.agentUrl = agentUrl;
     }
 
-    public synchronized Client getClient() throws A2AClientException {
+    public synchronized Client getClient() throws A2AClientException, A2AClientError {
         if (client == null) {
-            this.client = Client.builder(agentCard)
+            this.client = Client.builder(getAgentCard())
                 .clientConfig(new ClientConfig.Builder().setStreaming(false).setPolling(true).build())
                 .withTransport(JSONRPCTransport.class, new JSONRPCTransportConfig())
                 .build();

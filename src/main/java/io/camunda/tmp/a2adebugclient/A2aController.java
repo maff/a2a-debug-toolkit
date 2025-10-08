@@ -2,12 +2,14 @@ package io.camunda.tmp.a2adebugclient;
 
 import io.a2a.client.ClientEvent;
 import io.a2a.spec.Message;
+import io.a2a.spec.Task;
+import io.a2a.spec.TaskQueryParams;
 import io.a2a.spec.TextPart;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -15,11 +17,31 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 @RestController
-public class SendMessageController {
+public class A2aController {
     private final A2aClientFactory a2aClientFactory;
 
-    public SendMessageController(A2aClientFactory a2aClientFactory) {
+    public A2aController(A2aClientFactory a2aClientFactory) {
         this.a2aClientFactory = a2aClientFactory;
+    }
+
+    @GetMapping("/tasks/{taskId}")
+    public Task getTask(@PathVariable String taskId) throws Exception {
+        try {
+            final var client = a2aClientFactory.getClient();
+            final var taskQueryParams = new TaskQueryParams(taskId);
+
+            final var task = client.getTask(taskQueryParams);
+            if (task == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found: " + taskId);
+            }
+            return task;
+        } catch (Exception e) {
+            // Check if it's a task not found error
+            if (e.getMessage() != null && e.getMessage().contains("not found")) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found: " + taskId, e);
+            }
+            throw e;
+        }
     }
 
     @PostMapping("/send-message")

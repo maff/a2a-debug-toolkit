@@ -24,7 +24,7 @@ Start the server (builds frontend automatically):
 ./mvnw spring-boot:run
 ```
 
-Open http://localhost:8383 in your browser.
+Open http://localhost:12001 in your browser.
 
 ### Frontend Development
 

@@ -8,11 +8,11 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/send-message': {
-        target: 'http://localhost:8383',
+        target: 'http://localhost:12001',
         changeOrigin: true,
       },
       '/tasks': {
-        target: 'http://localhost:8383',
+        target: 'http://localhost:12001',
         changeOrigin: true,
       },
     },

@@ -9,11 +9,11 @@ This is a Spring Boot application with a React frontend that serves as a debug c
 
 ### Running the Application
 ```bash
-# Run with integrated frontend (port 8383)
+# Run with integrated frontend (port 12001)
 ./mvnw spring-boot:run
 ```
 
-The frontend is automatically built during the Maven compile phase and served from Spring Boot on port 8383.
+The frontend is automatically built during the Maven compile phase and served from Spring Boot on port 12001.
 
 ### Backend Commands
 ```bash
@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-This starts a Vite dev server with hot module replacement. The dev server proxies API requests to the backend on port 8383.
+This starts a Vite dev server with hot module replacement. The dev server proxies API requests to the backend on port 12001.
 
 ## Architecture
 

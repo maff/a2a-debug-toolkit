@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: a2a-debug-client
+
+server:
+  port: 12001
+
+app:
+  agent-url: http://localhost:11001

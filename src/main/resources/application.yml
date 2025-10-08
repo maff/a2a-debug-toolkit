@@ -1,0 +1,10 @@
+quarkus:
+  http:
+    port: 11001
+    cors:
+      enabled: true
+      origins: /.*/
+  log:
+    category:
+      "io.a2a.server":
+        level: DEBUG

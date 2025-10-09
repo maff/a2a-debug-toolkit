@@ -14,6 +14,7 @@ import io.a2a.spec.TextPart;
 import io.a2a.spec.UnsupportedOperationError;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,12 +24,30 @@ public class A2aDebugAgentExecutor implements AgentExecutor {
 
   @Override
   public void execute(RequestContext context, EventQueue eventQueue) throws JSONRPCError {
+    final String assignment = extractTextFromMessage(context.getMessage());
     final TaskUpdater updater = new TaskUpdater(context, eventQueue);
 
     final var task = context.getTask();
     if (task == null) {
-      updater.submit();
-      updater.startWork(updater.newAgentMessage(List.of(new TextPart("Starting work")), Map.of()));
+      if (assignment.contains("COMPLETE_MESSAGE")) {
+        final var completeMessage =
+            new Message.Builder()
+                .role(Message.Role.AGENT)
+                .contextId(context.getContextId())
+                .messageId(UUID.randomUUID().toString())
+                .parts(List.of(new TextPart("Request was directly completed")))
+                .build();
+
+        eventQueue.enqueueEvent(completeMessage);
+      } else if (assignment.contains("COMPLETE_TASK")) {
+        updater.complete(
+            updater.newAgentMessage(
+                List.of(new TextPart("Task was directly completed")), Map.of()));
+      } else {
+        updater.submit();
+        updater.startWork(
+            updater.newAgentMessage(List.of(new TextPart("Starting work")), Map.of()));
+      }
     } else {
       if (task.getStatus().state().isFinal()) {
         LOG.error("Task is already in a final state: {}", task.getStatus().state());
@@ -36,7 +55,6 @@ public class A2aDebugAgentExecutor implements AgentExecutor {
             null, "Task is already in a final state", null); // TODO why not handled by SDK?
       }
 
-      final String assignment = extractTextFromMessage(context.getMessage());
       if (assignment.contains("COMPLETE")) {
         int randomNumber = 1 + (int) (Math.random() * 100);
 

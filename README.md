@@ -11,6 +11,7 @@ A Quarkus-based A2A server that implements the Agent-to-Agent protocol. This com
 - Full A2A protocol implementation using Quarkus
 - REST endpoints for agent communication
 - Dev UI for monitoring and testing
+- Influence the result by passing special strings as message
 
 ### 2. a2a-debug-client
 A pure frontend application built with React and TypeScript for debugging A2A agent interactions. It connects directly to A2A agents via the browser.
@@ -49,6 +50,14 @@ The client will be available at http://localhost:3000
 2. Start the a2a-debug-client frontend
 3. Enter the agent card URL (e.g., `http://localhost:11001/.well-known/agent-card.json`)
 4. Start chatting with the agent or load an existing task
+
+### Server behavior
+
+By default, the server will start an async task and respond with a "Still working..." status message on subsequent messages. You can influence the server's response by including special strings in your messages:
+
+- `COMPLETE_TASK` in the initial message. Completes the task immediately (sync).
+- `COMPLETE_MESSAGE` in the initial message. Returns a message instead of a task.
+- `COMPLETE` in a follow-up message for an already running task. Completes the task.
 
 ## Technology Stack
 

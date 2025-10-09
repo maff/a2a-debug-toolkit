@@ -29,10 +29,12 @@ function HomePage() {
   const agentCard = clientData?.card
   const error = fetchError ? (fetchError instanceof Error ? fetchError.message : 'Failed to load agent card') : null
 
-  // Initialize input with URL param on mount
+  // Initialize input with URL param on mount, or default to localhost
   useEffect(() => {
     if (agentUrl) {
       setAgentUrlInput(agentUrl)
+    } else if (!agentUrlInput) {
+      setAgentUrlInput('http://localhost:11001/.well-known/agent-card.json')
     }
   }, [agentUrl])
 

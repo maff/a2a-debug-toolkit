@@ -2,7 +2,7 @@
 
 This is a monorepo containing two components for debugging and testing the A2A (Agent-to-Agent) communication protocol:
 
-1. **a2s-debug-server**: A Quarkus-based A2A server implementation
+1. **a2a-debug-server**: A Quarkus-based A2A server implementation
 2. **a2a-debug-client**: A pure frontend React application for interacting with A2A agents
 
 ## A2A Protocol
@@ -18,7 +18,7 @@ The used client/server libraries are:
 
 ```
 a2a-debug-toolkit/
-├── a2s-debug-server/     # Quarkus-based A2A server
+├── a2a-debug-server/     # Quarkus-based A2A server
 │   ├── src/
 │   ├── pom.xml
 │   └── README.md
@@ -30,10 +30,10 @@ a2a-debug-toolkit/
 
 ## Running the Components
 
-### a2s-debug-server (Quarkus)
+### a2a-debug-server (Quarkus)
 
 ```bash
-cd a2s-debug-server
+cd a2a-debug-server
 ./mvnw quarkus:dev
 ```
 
@@ -53,7 +53,7 @@ npm run dev
 - Uses Vite for hot module replacement
 - No backend required - communicates directly with A2A agents
 
-## a2s-debug-server Architecture
+## a2a-debug-server Architecture
 
 ### Technology Stack
 - Quarkus (Supersonic Subatomic Java Framework)
@@ -149,18 +149,18 @@ npm run build
 ## Development Workflow
 
 ### Working on the Server
-1. Navigate to `a2s-debug-server/`
+1. Navigate to `a2a-debug-server/`
 2. Use `./mvnw quarkus:dev` for hot reload development
 3. Access Dev UI at http://localhost:11001/q/dev/
 
 ### Working on the Client
 1. Navigate to `a2a-debug-client/`
 2. Use `npm run dev` for hot module replacement
-3. Ensure a2s-debug-server (or another A2A agent) is running for testing
+3. Ensure a2a-debug-server (or another A2A agent) is running for testing
 4. Use type checking (`npm run type-check`) before committing
 
 ### Testing the Integration
-1. Start a2s-debug-server on port 11001
+1. Start a2a-debug-server on port 11001
 2. Start a2a-debug-client on port 3000
 3. Enter agent URL: `http://localhost:11001/.well-known/agent-card.json`
 4. Test both new conversations and task resumption
@@ -187,7 +187,7 @@ npm run build
 3. **URL State**: Keep agent URL and task ID in URL parameters for shareability
 4. **Error Handling**: Display user-friendly error messages using Material UI Alerts
 5. **Performance**: Use React Query's caching to minimize network requests
-6. **Testing**: Test with the a2s-debug-server for local development
+6. **Testing**: Test with the a2a-debug-server for local development
 
 ## Troubleshooting
 

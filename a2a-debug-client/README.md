@@ -27,7 +27,7 @@ A pure frontend React application for debugging and testing A2A (Agent-to-Agent)
 ### Prerequisites
 
 - Node.js 18+ and npm
-- An A2A-compliant agent running and accessible (e.g., a2s-debug-server)
+- An A2A-compliant agent running and accessible (e.g., a2a-debug-server)
 
 ### Install dependencies
 

@@ -4,7 +4,7 @@ A comprehensive toolkit for debugging and testing the A2A (Agent-to-Agent) commu
 
 ## Components
 
-### 1. a2s-debug-server
+### 1. a2a-debug-server
 A Quarkus-based A2A server that implements the Agent-to-Agent protocol. This component acts as a test server that can be used to validate A2A client implementations.
 
 **Key Features:**
@@ -27,7 +27,7 @@ A pure frontend application built with React and TypeScript for debugging A2A ag
 ### Running the Server
 
 ```bash
-cd a2s-debug-server
+cd a2a-debug-server
 ./mvnw quarkus:dev
 ```
 
@@ -45,7 +45,7 @@ The client will be available at http://localhost:3000
 
 ## Usage
 
-1. Start the a2s-debug-server (or use any A2A-compliant agent)
+1. Start the a2a-debug-server (or use any A2A-compliant agent)
 2. Start the a2a-debug-client frontend
 3. Enter the agent card URL (e.g., `http://localhost:11001/.well-known/agent-card.json`)
 4. Start chatting with the agent or load an existing task
@@ -59,7 +59,7 @@ The client will be available at http://localhost:3000
 ## Development
 
 Each component has its own README with detailed development instructions:
-- [a2s-debug-server/README.md](a2s-debug-server/README.md)
+- [a2a-debug-server/README.md](a2a-debug-server/README.md)
 - [a2a-debug-client/README.md](a2a-debug-client/README.md)
 
 ## License

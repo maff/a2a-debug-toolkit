@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import {
   Box,
   Paper,
@@ -14,9 +14,20 @@ import {
   Alert,
   IconButton,
 } from '@mui/material'
-import { Send as SendIcon, ArrowBack as ArrowBackIcon } from '@mui/icons-material'
-import { sendMessage, getTask } from '../api/client'
+import { Send as SendIcon, ArrowBack as ArrowBackIcon, ContentCopy as ContentCopyIcon } from '@mui/icons-material'
 import { ChatMessage } from '../types/api'
+import { useA2AClient } from '../hooks/useA2AClient'
+
+// Helper to generate message IDs
+const generateMessageId = () => `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+
+// Helper to format timestamps to 24h format with leading zeros
+const formatTimestamp = (date: Date) => {
+  const hours = date.getHours().toString().padStart(2, '0')
+  const minutes = date.getMinutes().toString().padStart(2, '0')
+  const seconds = date.getSeconds().toString().padStart(2, '0')
+  return `${hours}:${minutes}:${seconds}`
+}
 
 function ChatPage() {
   const navigate = useNavigate()
@@ -26,44 +37,72 @@ function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Get task ID from URL (context ID will be derived from task)
-  const taskId = searchParams.get('taskId')
+  // Get agent URL and task ID from URL params
+  const agentUrl = searchParams.get('agent')
+  const taskId = searchParams.get('task')
+
+  // Track contextId from loaded task or responses
   const [contextId, setContextId] = useState<string | null>(null)
 
-  // Reset messages and context when taskId changes
+  // Redirect to home if no agent URL
   useEffect(() => {
-    setMessages([])
-    setContextId(null)
-  }, [taskId])
+    if (!agentUrl) {
+      navigate('/')
+    }
+  }, [agentUrl, navigate])
 
-  // Load task on mount if taskId exists
-  const { data: taskData, isLoading: isLoadingTask, error: taskError } = useQuery({
+  // Fetch agent card and create client using shared hook
+  const { data: clientData } = useA2AClient(agentUrl)
+
+  const agentCard = clientData?.card
+  const a2aClient = clientData?.client
+
+  // Load existing task if taskId is provided
+  const { data: loadedTask, isLoading: isLoadingTask, error: taskLoadError } = useQuery({
     queryKey: ['task', taskId],
-    queryFn: () => getTask(taskId!),
-    enabled: !!taskId,
+    queryFn: async () => {
+      if (!a2aClient || !taskId) return null
+      const response = await a2aClient.getTask({ id: taskId })
+      if ('error' in response) {
+        throw new Error(response.error.message)
+      }
+      return response.result
+    },
+    enabled: !!a2aClient && !!taskId,
     retry: false,
   })
 
-  // Update context ID and display task when loaded
+  // Display loaded task as first message and extract context ID
   useEffect(() => {
-    if (taskData) {
-      // taskData is the Task object directly
-      const loadedContextId = taskData.contextId
-      if (loadedContextId) {
-        setContextId(loadedContextId)
+    if (loadedTask) {
+      // Extract context ID from loaded task
+      if (loadedTask.contextId) {
+        setContextId(loadedTask.contextId)
       }
 
-      // Add loaded task as first message
+      // Use timestamp from task status
+      const taskTimestamp = loadedTask.status?.timestamp
+        ? new Date(loadedTask.status.timestamp)
+        : new Date()
+
       const taskMessage: ChatMessage = {
         id: 'loaded-task',
         type: 'assistant',
-        content: JSON.stringify(taskData, null, 2),
-        timestamp: new Date(),
+        content: JSON.stringify(loadedTask, null, 2),
+        timestamp: taskTimestamp,
+        rawResponse: loadedTask,
       }
 
-      setMessages([taskMessage])
+      // Only set if we don't already have messages (this is initial load, not URL update)
+      setMessages(prev => {
+        // If we already have messages, don't replace them
+        if (prev.length > 0) {
+          return prev
+        }
+        return [taskMessage]
+      })
     }
-  }, [taskData])
+  }, [loadedTask])
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -73,43 +112,63 @@ function ChatPage() {
   // Update URL with task ID
   const updateUrlParams = (newTaskId: string) => {
     const params = new URLSearchParams()
-    params.set('taskId', newTaskId)
+    params.set('agent', agentUrl!)
+    params.set('task', newTaskId)
     setSearchParams(params, { replace: true })
   }
 
-  const mutation = useMutation({
-    mutationFn: sendMessage,
-    onSuccess: (data) => {
-      // Extract context and task IDs from response if not already set
-      const responseContextId = data.task?.contextId || data.contextId
-      const responseTaskId = data.task?.id || data.taskId
+  const sendMessageMutation = useMutation({
+    mutationFn: async (messageText: string) => {
+      if (!a2aClient) throw new Error('Client not initialized')
 
-      if (responseContextId && !contextId) {
-        setContextId(responseContextId)
+      const response = await a2aClient.sendMessage({
+        message: {
+          messageId: generateMessageId(),
+          role: 'user',
+          parts: [{ kind: 'text', text: messageText }],
+          kind: 'message',
+          ...(contextId && { contextId }),
+          ...(taskId && { taskId }),
+        },
+      })
+
+      if ('error' in response) {
+        throw new Error(response.error.message)
       }
 
-      if (responseTaskId && !taskId) {
-        updateUrlParams(responseTaskId)
+      return response.result
+    },
+    onSuccess: (result) => {
+      // Extract and update context ID and task ID from response
+      if (result && 'contextId' in result && result.contextId) {
+        setContextId(result.contextId)
       }
+
+      // Update task ID in URL if this is a new conversation and we got a Task response
+      if (!taskId && result && 'id' in result && result.id) {
+        updateUrlParams(result.id)
+      }
+
+      // Use timestamp from task status if available
+      const responseTimestamp = result && 'status' in result && result.status?.timestamp
+        ? new Date(result.status.timestamp)
+        : new Date()
 
       // Add assistant response to chat
       const assistantMessage: ChatMessage = {
         id: Date.now().toString() + '-assistant',
         type: 'assistant',
-        content: JSON.stringify(data, null, 2),
-        timestamp: new Date(),
-        rawResponse: data,
+        content: JSON.stringify(result, null, 2),
+        timestamp: responseTimestamp,
+        rawResponse: result,
       }
 
       setMessages(prev => [...prev, assistantMessage])
     },
-    onError: (error) => {
-      console.error('Error sending message:', error)
-    },
   })
 
   const handleSendMessage = () => {
-    if (!message.trim()) return
+    if (!message.trim() || !a2aClient) return
 
     // Add user message to chat
     const userMessage: ChatMessage = {
@@ -120,15 +179,10 @@ function ChatPage() {
     }
 
     setMessages(prev => [...prev, userMessage])
-
-    // Send message to API
-    mutation.mutate({
-      contextId: contextId ?? undefined,
-      taskId: taskId ?? undefined,
-      message: message.trim(),
-    })
-
+    const messageToSend = message
     setMessage('')
+
+    sendMessageMutation.mutate(messageToSend)
     inputRef.current?.focus()
   }
 
@@ -139,30 +193,64 @@ function ChatPage() {
     }
   }
 
+  const handleCopyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text)
+  }
+
   return (
     <Box sx={{ height: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column' }}>
       {/* Header with conversation info */}
       <Paper sx={{ p: 2, mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-          <IconButton onClick={() => navigate('/')} sx={{ mr: 1 }}>
+          <IconButton onClick={() => navigate(`/?agent=${encodeURIComponent(agentUrl || '')}`)} sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
           <Typography variant="h6">
-            Chat Interface
+            {agentCard?.name || 'Chat Interface'}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
           {isLoadingTask && <CircularProgress size={20} />}
-          {taskId && !taskError && (
+          {taskId && (
             <Chip
-              label={`Task: ${taskId}`}
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <span>Task: {taskId}</span>
+                  <IconButton
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleCopyToClipboard(taskId)
+                    }}
+                    title="Copy task ID"
+                    sx={{ p: 0, ml: 0.5, '&:hover': { color: 'primary.main' } }}
+                  >
+                    <ContentCopyIcon sx={{ fontSize: '0.875rem' }} />
+                  </IconButton>
+                </Box>
+              }
               variant="outlined"
               size="small"
             />
           )}
           {contextId && (
             <Chip
-              label={`Context: ${contextId}`}
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <span>Context: {contextId}</span>
+                  <IconButton
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleCopyToClipboard(contextId)
+                    }}
+                    title="Copy context ID"
+                    sx={{ p: 0, ml: 0.5, '&:hover': { color: 'primary.main' } }}
+                  >
+                    <ContentCopyIcon sx={{ fontSize: '0.875rem' }} />
+                  </IconButton>
+                </Box>
+              }
               variant="outlined"
               size="small"
             />
@@ -173,15 +261,15 @@ function ChatPage() {
             </Typography>
           )}
         </Box>
-        {taskError && (
+        {taskLoadError && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            Failed to load task: {taskError instanceof Error ? taskError.message : 'Unknown error'}
+            Failed to load task: {taskLoadError instanceof Error ? taskLoadError.message : 'Unknown error'}
           </Alert>
         )}
       </Paper>
 
       {/* Chat messages */}
-      {!taskError && (
+      {!taskLoadError && (
         <Paper sx={{ flex: 1, overflow: 'auto', mb: 2 }}>
           <List sx={{ p: 0 }}>
             {messages.length === 0 && (
@@ -209,7 +297,7 @@ function ChatPage() {
                     sx={{ mr: 2 }}
                   />
                   <Typography variant="caption" color="text.secondary">
-                    {msg.timestamp.toLocaleTimeString()}
+                    {formatTimestamp(msg.timestamp)}
                   </Typography>
                 </Box>
                 <Box
@@ -233,11 +321,11 @@ function ChatPage() {
       )}
 
       {/* Message input */}
-      {!taskError && (
+      {!taskLoadError && (
         <Paper sx={{ p: 2 }}>
-        {mutation.error && (
+        {sendMessageMutation.error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            Error: {mutation.error.message}
+            Error: {sendMessageMutation.error.message}
           </Alert>
         )}
         <Box sx={{ display: 'flex', gap: 2 }}>
@@ -249,16 +337,16 @@ function ChatPage() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyPress={handleKeyPress}
-            disabled={mutation.isPending || isLoadingTask || !!taskError}
+            disabled={sendMessageMutation.isPending || isLoadingTask || !a2aClient}
             inputRef={inputRef}
           />
           <Button
             variant="contained"
             onClick={handleSendMessage}
-            disabled={!message.trim() || mutation.isPending || isLoadingTask || !!taskError}
+            disabled={!message.trim() || sendMessageMutation.isPending || isLoadingTask || !a2aClient}
             sx={{ minWidth: 'auto', px: 2 }}
           >
-            {mutation.isPending ? (
+            {sendMessageMutation.isPending ? (
               <CircularProgress size={24} />
             ) : (
               <SendIcon />

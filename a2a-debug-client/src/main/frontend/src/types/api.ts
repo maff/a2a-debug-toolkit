@@ -14,5 +14,19 @@ export interface ChatMessage {
   type: 'user' | 'assistant'
   content: string
   timestamp: Date
-  rawResponse?: ClientEvent
+  rawResponse?: any
+}
+
+// Agent Card types from A2A protocol
+export interface AgentCard {
+  name: string
+  description?: string
+  url: string
+  version?: string
+  capabilities?: string[]
+  authentication?: {
+    type: string
+    [key: string]: any
+  }
+  [key: string]: any
 }

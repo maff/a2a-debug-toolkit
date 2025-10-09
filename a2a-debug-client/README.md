@@ -1,45 +1,68 @@
-# A2A Debug Client
+# A2A Debug Client Frontend
 
-A Spring Boot application with a React frontend for debugging and testing A2A (Agent-to-Agent) communication protocol.
+React-based UI for the A2A Debug Client that allows you to chat with connected A2A agents.
 
-## Prerequisites
+## Features
 
-- Java 21
-- Maven (included via wrapper)
-- An A2A agent running at an accessible URL
+- **Enter existing conversations** by providing context and task IDs
+- **Start new conversations** without existing IDs
+- **Chat interface** with real-time messaging
+- **URL persistence** of conversation state using nuqs
+- **JSON response display** for debugging purposes
 
-## Configuration
+## Tech Stack
 
-Set the agent URL in `src/main/resources/application.properties`:
+- React 18 with TypeScript
+- Material UI for components
+- TanStack Query for API state management
+- React Router for navigation
+- nuqs for URL state persistence
+- Vite for build tooling
 
-```properties
-app.agent-url=http://localhost:11001
-```
+## Development
 
-## Running the Application
+### Prerequisites
 
-Start the server (builds frontend automatically):
+Make sure the backend Spring Boot application is running on port 8383.
 
-```bash
-./mvnw spring-boot:run
-```
-
-Open http://localhost:12001 in your browser.
-
-### Frontend Development
-
-For frontend development with hot reload:
+### Install dependencies
 
 ```bash
-cd src/main/frontend
 npm install
+```
+
+### Start development server
+
+```bash
 npm run dev
 ```
 
-This starts a dev server on port 3000 with Vite hot module replacement.
+The application will be available at http://localhost:3000
 
-## Technology Stack
+### Build for production
 
-- **Backend**: Spring Boot, Java 21, A2A Java SDK (JSON-RPC)
-- **Frontend**: React, TypeScript, Material UI, Vite
-- **Build**: Frontend integrated via frontend-maven-plugin
+```bash
+npm run build
+```
+
+### Type checking
+
+```bash
+npm run type-check
+```
+
+### Linting
+
+```bash
+npm run lint
+```
+
+## Usage
+
+1. **Home Page**: Choose to either enter an existing conversation with context/task IDs or start a new conversation
+2. **Chat Page**: Send messages and view responses in JSON format
+3. **URL State**: The context and task IDs are automatically persisted in the URL and can be shared
+
+## API Integration
+
+The frontend communicates with the Spring Boot backend via the `/send-message` endpoint, which is proxied through Vite's dev server.

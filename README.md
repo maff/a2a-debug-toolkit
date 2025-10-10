@@ -70,7 +70,3 @@ By default, the server will start an async task and respond with a "Still workin
 Each component has its own README with detailed development instructions:
 - [a2a-debug-server/README.md](a2a-debug-server/README.md)
 - [a2a-debug-client/README.md](a2a-debug-client/README.md)
-
-## License
-
-See individual component directories for licensing information.

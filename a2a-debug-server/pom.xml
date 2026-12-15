@@ -18,7 +18,7 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.version>3.28.2</quarkus.platform.version>
-        <io.a2a.sdk.version>0.3.0.Beta1</io.a2a.sdk.version>
+        <io.a2a.sdk.version>0.3.3.Final</io.a2a.sdk.version>
 
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.4</surefire-plugin.version>
@@ -26,6 +26,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- The generated gRPC classes of the A2A SDK need the protobuf version of the SDK, not the one of the Quarkus BOM -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>4.31.1</version>
+            </dependency>
             <dependency>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>${quarkus.platform.artifact-id}</artifactId>
@@ -49,6 +55,17 @@
         <dependency>
             <groupId>io.github.a2asdk</groupId>
             <artifactId>a2a-java-sdk-reference-jsonrpc</artifactId>
+            <version>${io.a2a.sdk.version}</version>
+        </dependency>
+        <!-- HTTP+JSON and gRPC next to JSON-RPC -->
+        <dependency>
+            <groupId>io.github.a2asdk</groupId>
+            <artifactId>a2a-java-sdk-reference-rest</artifactId>
+            <version>${io.a2a.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.a2asdk</groupId>
+            <artifactId>a2a-java-sdk-reference-grpc</artifactId>
             <version>${io.a2a.sdk.version}</version>
         </dependency>
 

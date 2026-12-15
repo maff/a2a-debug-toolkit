@@ -51,6 +51,23 @@ The client will be available at http://localhost:3000
 3. Enter the agent card URL (e.g., `http://localhost:11001/.well-known/agent-card.json`)
 4. Start chatting with the agent or load an existing task
 
+### Transports
+
+The server speaks the three A2A transports on port 11001: JSON-RPC, HTTP+JSON and gRPC (HTTP/2
+cleartext). The agent card at `/.well-known/agent-card.json` prefers JSON-RPC. A client uses the
+transport that its agent card prefers, so the server also serves one card per transport:
+
+- `/cards/jsonrpc/agent-card.json`
+- `/cards/rest/agent-card.json` (HTTP+JSON)
+- `/cards/grpc/agent-card.json`
+
+### Public URL
+
+The agent card names the URL that clients send messages to: `http://localhost:11001` by default. Set
+the environment variable `A2A_PUBLIC_URL` to name another base URL (for example
+`https://agent.example.com`). The gRPC card names `host:port` of that URL (port 443 for `https`); set
+`A2A_GRPC_PUBLIC_URL` to name another URL for gRPC.
+
 ### Server behavior
 
 By default, the server will start an async task and respond with a "Still working..." status message on subsequent messages. You can influence the server's response by including special strings in your messages:

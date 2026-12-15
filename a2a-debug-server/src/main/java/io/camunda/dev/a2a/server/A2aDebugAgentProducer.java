@@ -20,15 +20,42 @@ public class A2aDebugAgentProducer {
   @ConfigProperty(name = "quarkus.http.port")
   int httpPort;
 
+  @Inject
+  @ConfigProperty(name = "a2a.public-url")
+  java.util.Optional<String> publicUrl;
+
+  // The URL that gRPC clients connect to (env A2A_GRPC_PUBLIC_URL). Default: the public URL.
+  @Inject
+  @ConfigProperty(name = "a2a.grpc-public-url")
+  java.util.Optional<String> grpcPublicUrl;
+
   @Produces
   @PublicAgentCard
   public AgentCard agentCard() {
-    final List<AgentInterface> agentInterfaces = new ArrayList<>();
-    agentInterfaces.add(
-        new AgentInterface(TransportProtocol.JSONRPC.asString(), "http://localhost:" + httpPort));
+    return agentCard(TransportProtocol.JSONRPC);
+  }
 
-    /*agentInterfaces.add(
-        new AgentInterface(TransportProtocol.HTTP_JSON.asString(), "http://localhost:" + httpPort));*/
+  // The base URL that clients send messages to (env A2A_PUBLIC_URL). Default:
+  // http://localhost:<port>.
+  String publicUrl() {
+    return publicUrl.orElse("http://localhost:" + httpPort);
+  }
+
+  // One card per transport: the client picks the card's preferred transport. JSON-RPC and HTTP+JSON
+  // take the base URL; gRPC takes host:port, with port 443 for an https URL.
+  AgentCard agentCard(TransportProtocol transport) {
+    final String url =
+        switch (transport) {
+          case GRPC -> {
+            final var uri = java.net.URI.create(grpcPublicUrl.orElse(publicUrl()));
+            final int port =
+                uri.getPort() != -1 ? uri.getPort() : "https".equals(uri.getScheme()) ? 443 : 80;
+            yield uri.getHost() + ":" + port;
+          }
+          default -> publicUrl();
+        };
+    final List<AgentInterface> agentInterfaces = new ArrayList<>();
+    agentInterfaces.add(new AgentInterface(transport.asString(), url));
 
     return new AgentCard.Builder()
         .name("A2A Debug Agent")

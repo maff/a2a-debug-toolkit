@@ -1,4 +1,8 @@
 quarkus:
+  grpc:
+    server:
+      # gRPC on the HTTP port (HTTP/2 cleartext), next to JSON-RPC and HTTP+JSON
+      use-separate-server: false
   http:
     port: 11001
     cors:
